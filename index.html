@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港裝修泥水計料網｜英泥沙・磚牆・瓷磚膠估算</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              yellow: '#FFD600',
+              yellowHover: '#F5C400',
+              black: '#111111',
+              bg: '#F4F4F0',
+              card: '#FFFFFF',
+              accent: '#FF5722',
+              teal: '#00C49A'
+            }
+          },
+          boxShadow: {
+            'brutal': '4px 4px 0px 0px rgba(17,17,17,1)',
+            'brutal-sm': '2px 2px 0px 0px rgba(17,17,17,1)',
+            'brutal-lg': '6px 6px 0px 0px rgba(17,17,17,1)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F4F4F0;
+      color: #111111;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 移除數字輸入框預設上下箭咀以保持整潔 */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .brutal-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .brutal-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px 0px rgba(17,17,17,1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-brand-yellow selection:text-black">
+
+  <!-- 頂部導航列 -->
+  <header class="bg-brand-yellow border-b-2 border-black sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-black text-brand-yellow p-2 rounded-lg border-2 border-black shadow-brutal-sm">
+          <!-- 泥水鏝刀 SVG 圖示 -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight leading-none">香港裝修泥水計料網</h1>
+          <p class="text-xs font-bold text-black/80 mt-0.5">英泥沙・細沙磚側砌/平砌・瓷磚膠工地落單助手</p>
+        </div>
+      </div>
+
+      <!-- 全域單位快速切換 -->
+      <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border-2 border-black shadow-brutal-sm">
+        <span class="text-xs font-black">常用單位：</span>
+        <button id="unitImperialBtn" onclick="setGlobalUnit('imperial')" class="px-2.5 py-1 text-xs font-black rounded border-2 border-black bg-brand-yellow transition">
+          呎 / 平方呎
+        </button>
+        <button id="unitMetricBtn" onclick="setGlobalUnit('metric')" class="px-2.5 py-1 text-xs font-black rounded border-2 border-transparent hover:border-black transition">
+          米 / 平方米
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    
+    <!-- 進階參數微調摺疊面板 -->
+    <section class="mb-6 bg-white rounded-xl border-2 border-black shadow-brutal overflow-hidden">
+      <button onclick="toggleSettings()" class="w-full px-4 py-3 flex items-center justify-between bg-neutral-100 hover:bg-neutral-200/70 transition text-left">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-black text-white text-xs font-black px-2 py-0.5 rounded">工地參數設定</span>
+          <span id="settingsSummaryText" class="text-xs sm:text-sm font-bold text-neutral-700">
+            英泥：50kg 裝 ｜ 沙：袋裝 (15kg/包) ｜ 壓實損耗係數：1.28x
+          </span>
+        </div>
+        <div class="flex items-center gap-1 text-xs font-black shrink-0">
+          <span id="settingsToggleLabel">展開微調</span>
+          <svg id="settingsChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </button>
+
+      <div id="settingsPanel" class="hidden p-4 border-t-2 border-black bg-white grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 英泥包裝規格 -->
+        <div class="p-3 rounded-lg border-2 border-black bg-neutral-50">
+          <label class="block text-xs font-black mb-2">1. 英泥包裝規格（影響配比包數）</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="cement50Btn" onclick="setCementSpec(50)" class="py-2 px-3 text-xs font-black rounded-lg border-2 border-black bg-brand-yellow shadow-brutal-sm">
+              50kg 裝 (0.035m³)
+            </button>
+            <button type="button" id="cement40Btn" onclick="setCementSpec(40)" class="py-2 px-3 text-xs font-black rounded-lg border-2 border-black bg-white hover:bg-neutral-100">
+              40kg 裝 (0.028m³)
+            </button>
+          </div>
+          <p class="text-[11px] text-neutral-600 mt-1.5 font-medium">1:3 比例下，1包 50kg 英泥約配 3.5-4 袋沙；40kg 約配 3 袋沙。</p>
+        </div>
+
+        <!-- 河沙包裝規格 -->
+        <div class="p-3 rounded-lg border-2 border-black bg-neutral-50">
+          <label class="block text-xs font-black mb-2">2. 河沙 / 幼沙包裝規格（預設 15kg/包）</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="number" id="sandBagKg" value="15" step="1" min="1" max="100" oninput="syncSandVolFromKg()"
+              class="w-20 px-2.5 py-1.5 text-sm font-black rounded-lg border-2 border-black bg-white focus:outline-none focus:ring-2 focus:ring-brand-yellow" />
+            <span class="text-xs font-bold">kg / 包</span>
+            <span class="text-xs font-bold text-neutral-400">｜</span>
+            <input type="number" id="sandBagVol" value="0.0102" step="0.0005" min="0.002" max="0.05" oninput="updateAllCalculations()"
+              class="w-24 px-2.5 py-1.5 text-sm font-black rounded-lg border-2 border-black bg-white focus:outline-none focus:ring-2 focus:ring-brand-yellow" />
+            <span class="text-xs font-bold">m³ / 包</span>
+          </div>
+          <p class="text-[11px] text-neutral-600 mt-1.5 font-medium">預設 15kg 一包（約 0.0102 m³ 乾沙體積）；修改 kg 會自動換算 m³，亦可直接微調體積。</p>
+        </div>
+
+        <!-- 壓實與損耗係數 -->
+        <div class="p-3 rounded-lg border-2 border-black bg-neutral-50">
+          <div class="flex justify-between items-center mb-1">
+            <label for="bulkingFactor" class="text-xs font-black">3. 乾料縮水與損耗係數</label>
+            <span id="bulkingFactorVal" class="text-xs font-black bg-brand-yellow px-2 py-0.5 rounded border border-black">1.28x</span>
+          </div>
+          <input type="range" id="bulkingFactor" min="1.15" max="1.40" step="0.01" value="1.28" oninput="updateAllCalculations()"
+            class="w-full accent-black cursor-pointer my-2" />
+          <p class="text-[11px] text-neutral-600 font-medium">乾泥溝沙加水會縮水約 22%，連工地損耗建議維持 1.25 - 1.30。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 雙欄主佈局：左側計算器 (7欄) + 右側叫料單彙總 (5欄) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- 左側：4大計算模組 -->
+      <div class="lg:col-span-7 space-y-5">
+        
+        <!-- 模組切換分頁 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button onclick="switchTab('floor')" id="tab-floor" class="tab-btn brutal-btn py-3 px-2 rounded-xl border-2 border-black bg-brand-yellow shadow-brutal font-black text-sm flex flex-col items-center justify-center gap-1">
+            <span class="text-xs px-1.5 py-0.2 bg-black text-brand-yellow rounded">模組 A</span>
+            <span>地台找平</span>
+          </button>
+          <button onclick="switchTab('wall')" id="tab-wall" class="tab-btn brutal-btn py-3 px-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-sm flex flex-col items-center justify-center gap-1">
+            <span class="text-xs px-1.5 py-0.2 bg-neutral-200 text-black rounded">模組 B</span>
+            <span>牆身批盪</span>
+          </button>
+          <button onclick="switchTab('tile')" id="tab-tile" class="tab-btn brutal-btn py-3 px-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-sm flex flex-col items-center justify-center gap-1">
+            <span class="text-xs px-1.5 py-0.2 bg-neutral-200 text-black rounded">模組 C</span>
+            <span>鋪磚底料</span>
+          </button>
+          <button onclick="switchTab('brick')" id="tab-brick" class="tab-btn brutal-btn py-3 px-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-sm flex flex-col items-center justify-center gap-1">
+            <span class="text-xs px-1.5 py-0.2 bg-neutral-200 text-black rounded">模組 D</span>
+            <span>磚牆砌磚</span>
+          </button>
+        </div>
+
+        <!-- ================= 模組 A：地台找平 / 盪地台 ================= -->
+        <div id="panel-floor" class="module-panel bg-white rounded-2xl border-2 border-black shadow-brutal p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-black">
+            <div>
+              <h2 class="text-xl font-black">模組 A：地台找平 / 盪地台</h2>
+              <p class="text-xs font-bold text-neutral-600 mt-0.5">適用於客廳、房間地台批盪找平或防水保護層</p>
+            </div>
+            <span class="text-xs font-black bg-brand-yellow px-2.5 py-1 rounded-lg border-2 border-black">常用 1:3 比例</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- 空間備註 -->
+            <div>
+              <label class="block text-xs font-black mb-1.5">施工位置 / 空間備註</label>
+              <input type="text" id="floor-note" placeholder="例如：客廳及走廊地台"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-black font-bold text-sm focus:outline-none focus:bg-yellow-50" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- 地台面積 -->
+              <div>
+                <label class="block text-xs font-black mb-1.5">
+                  地台面積 (<span class="unit-area-label">平方呎 sq.ft</span>)
+                </label>
+                <input type="number" id="floor-area" min="0" step="any" placeholder="請輸入面積" oninput="calcFloor()"
+                  class="w-full px-3.5 py-3 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+              </div>
+
+              <!-- 批盪厚度（嚴格無預設值） -->
+              <div>
+                <label class="block text-xs font-black mb-1.5 flex items-center justify-between">
+                  <span>批盪平均厚度 (mm) <span class="text-red-600">*必填</span></span>
+                  <span class="text-[11px] text-neutral-500 font-bold">1吋 ≈ 25mm</span>
+                </label>
+                <input type="number" id="floor-thickness" min="0" step="any" placeholder="請輸入厚度 mm (不設預設)" oninput="calcFloor()"
+                  class="w-full px-3.5 py-3 rounded-xl border-2 border-black font-black text-base bg-yellow-50/40 focus:outline-none focus:bg-yellow-50" />
+              </div>
+            </div>
+
+            <!-- 配比選擇 -->
+            <div>
+              <label class="block text-xs font-black mb-1.5">英泥沙體積配比</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="floor-ratio-3" onclick="setFloorRatio(3)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm">
+                  1 : 3（標準高強度 / 防起沙）
+                </button>
+                <button type="button" id="floor-ratio-4" onclick="setFloorRatio(4)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm">
+                  1 : 4（一般厚層墊底）
+                </button>
+              </div>
+            </div>
+
+            <!-- 即時計算結果區 -->
+            <div id="floor-result" class="mt-6 p-4 rounded-xl border-2 border-black bg-neutral-100">
+              <div class="text-center py-4 text-sm font-bold text-neutral-500">
+                請輸入「地台面積」及「批盪厚度 (mm)」以即時計算材料用量
+              </div>
+            </div>
+
+            <button type="button" id="floor-add-btn" disabled onclick="addToCart('floor')"
+              class="brutal-btn w-full py-3.5 px-4 rounded-xl border-2 border-black bg-brand-yellow disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:cursor-not-allowed font-black text-base shadow-brutal flex items-center justify-center gap-2">
+              <span>＋ 加入工地叫料清單</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= 模組 B：牆身批盪（灰水） ================= -->
+        <div id="panel-wall" class="module-panel hidden bg-white rounded-2xl border-2 border-black shadow-brutal p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-black">
+            <div>
+              <h2 class="text-xl font-black">模組 B：牆身批盪（灰水）</h2>
+              <p class="text-xs font-bold text-neutral-600 mt-0.5">適用於磚牆打底批盪、牆身找平（可選單面或雙面）</p>
+            </div>
+            <span class="text-xs font-black bg-brand-yellow px-2.5 py-1 rounded-lg border-2 border-black">常用 1:4 比例</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-black mb-1.5">施工位置 / 空間備註</label>
+              <input type="text" id="wall-note" placeholder="例如：主人房新砌間牆批盪"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-black font-bold text-sm focus:outline-none focus:bg-yellow-50" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-black mb-1.5">牆身總長度 (<span class="unit-len-label">呎 ft</span>)</label>
+                <input type="number" id="wall-length" min="0" step="any" placeholder="總長度" oninput="calcWall()"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-black mb-1.5">樓底高度 (<span class="unit-len-label">呎 ft</span>)</label>
+                <input type="number" id="wall-height" min="0" step="any" placeholder="高度" oninput="calcWall()"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-black mb-1.5">扣減門窗 (<span class="unit-area-label">平方呎</span>)</label>
+                <input type="number" id="wall-deduct" min="0" step="any" value="0" placeholder="0" oninput="calcWall()"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- 批盪厚度（嚴格無預設值） -->
+              <div>
+                <label class="block text-xs font-black mb-1.5">
+                  單面批盪厚度 (mm) <span class="text-red-600">*必填</span>
+                </label>
+                <input type="number" id="wall-thickness" min="0" step="any" placeholder="請輸入厚度 mm (不設預設)" oninput="calcWall()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-black font-black text-base bg-yellow-50/40 focus:outline-none focus:bg-yellow-50" />
+              </div>
+
+              <!-- 單面 / 雙面 -->
+              <div>
+                <label class="block text-xs font-black mb-1.5">批盪面數</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="wall-side-1" onclick="setWallSides(1)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm">
+                    單面批盪
+                  </button>
+                  <button type="button" id="wall-side-2" onclick="setWallSides(2)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm">
+                    雙面批盪 (×2)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 配比選擇 -->
+            <div>
+              <label class="block text-xs font-black mb-1.5">英泥沙體積配比</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="wall-ratio-4" onclick="setWallRatio(4)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm">
+                  1 : 4（牆身批盪標準 / 滑身防裂）
+                </button>
+                <button type="button" id="wall-ratio-3" onclick="setWallRatio(3)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm">
+                  1 : 3（企身硬底 / 廚廁貼磚底）
+                </button>
+              </div>
+            </div>
+
+            <div id="wall-result" class="mt-6 p-4 rounded-xl border-2 border-black bg-neutral-100">
+              <div class="text-center py-4 text-sm font-bold text-neutral-500">
+                請輸入「牆身尺寸」及「批盪厚度 (mm)」以即時計算材料用量
+              </div>
+            </div>
+
+            <button type="button" id="wall-add-btn" disabled onclick="addToCart('wall')"
+              class="brutal-btn w-full py-3.5 px-4 rounded-xl border-2 border-black bg-brand-yellow disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:cursor-not-allowed font-black text-base shadow-brutal flex items-center justify-center gap-2">
+              <span>＋ 加入工地叫料清單</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= 模組 C：鋪磚底料（濕鋪 vs 薄貼） ================= -->
+        <div id="panel-tile" class="module-panel hidden bg-white rounded-2xl border-2 border-black shadow-brutal p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-black">
+            <div>
+              <h2 class="text-xl font-black">模組 C：鋪磚底料（濕鋪 / 薄貼）</h2>
+              <p class="text-xs font-bold text-neutral-600 mt-0.5">自動計算英泥沙、油灰水純英泥、瓷磚膠及掃口粉</p>
+            </div>
+            <span class="text-xs font-black bg-brand-yellow px-2.5 py-1 rounded-lg border-2 border-black">含掃口粉估算</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-black mb-1.5">施工位置 / 空間備註</label>
+              <input type="text" id="tile-note" placeholder="例如：廚房牆身磚 / 廁所地磚"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-black font-bold text-sm focus:outline-none focus:bg-yellow-50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-black mb-1.5">鋪磚總面積 (<span class="unit-area-label">平方呎 sq.ft</span>)</label>
+              <input type="number" id="tile-area" min="0" step="any" placeholder="請輸入鋪磚面積" oninput="calcTile()"
+                class="w-full px-3.5 py-3 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+            </div>
+
+            <!-- 做法切換 -->
+            <div>
+              <label class="block text-xs font-black mb-1.5">鋪貼施工方法</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="tile-method-wet" onclick="setTileMethod('wet')" class="py-3 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm">
+                  1. 傳統濕鋪（英泥沙底 + 油灰水）
+                </button>
+                <button type="button" id="tile-method-thin" onclick="setTileMethod('thin')" class="py-3 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm">
+                  2. 薄貼法（瓷磚膠 + 掃口粉）
+                </button>
+              </div>
+            </div>
+
+            <!-- 濕鋪專用欄位 -->
+            <div id="tile-wet-fields" class="p-3.5 rounded-xl border-2 border-black bg-neutral-50 space-y-2">
+              <label class="block text-xs font-black">
+                英泥沙底層厚度 (mm) <span class="text-red-600">*必填 (不設預設值)</span>
+              </label>
+              <input type="number" id="tile-wet-thickness" min="0" step="any" placeholder="請輸入底料厚度 mm" oninput="calcTile()"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-black font-black text-base bg-white focus:outline-none focus:bg-yellow-50" />
+              <p class="text-[11px] font-bold text-neutral-600">
+                ※ 按 1:3 比例計算英泥沙，並自動額外計入「油灰水/素水泥漿」純英泥（每 100 呎加 0.8 包）及 2kg 掃口粉。
+              </p>
+            </div>
+
+            <!-- 薄貼專用欄位（不設預設選中） -->
+            <div id="tile-thin-fields" class="hidden p-3.5 rounded-xl border-2 border-black bg-neutral-50 space-y-2">
+              <label class="block text-xs font-black">
+                請點選齒型刮刀厚度 <span class="text-red-600">*必選 (不設預設)</span>
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="trowel-6" onclick="setTrowelSize(6)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs sm:text-sm">
+                  6mm 齒刮（一般牆磚 / 細磚）<br><span class="text-[11px] font-bold text-neutral-600">20kg 瓷磚膠約鋪 45 呎</span>
+                </button>
+                <button type="button" id="trowel-10" onclick="setTrowelSize(10)" class="py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs sm:text-sm">
+                  10mm 齒刮（大板磚 / 地磚雙面批）<br><span class="text-[11px] font-bold text-neutral-600">20kg 瓷磚膠約鋪 30 呎</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="tile-result" class="mt-6 p-4 rounded-xl border-2 border-black bg-neutral-100">
+              <div class="text-center py-4 text-sm font-bold text-neutral-500">
+                請輸入「鋪磚面積」並輸入/選擇「厚度」以即時計算材料用量
+              </div>
+            </div>
+
+            <button type="button" id="tile-add-btn" disabled onclick="addToCart('tile')"
+              class="brutal-btn w-full py-3.5 px-4 rounded-xl border-2 border-black bg-brand-yellow disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:cursor-not-allowed font-black text-base shadow-brutal flex items-center justify-center gap-2">
+              <span>＋ 加入工地叫料清單</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= 模組 D：磚牆砌磚（間牆） ================= -->
+        <div id="panel-brick" class="module-panel hidden bg-white rounded-2xl border-2 border-black shadow-brutal p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-black">
+            <div>
+              <h2 class="text-xl font-black">模組 D：磚牆砌磚（間牆）</h2>
+              <p class="text-xs font-bold text-neutral-600 mt-0.5">支援香港最常用「細沙磚 210×95mm 側砌/平砌」、紅磚及輕質磚</p>
+            </div>
+            <span class="text-xs font-black bg-brand-yellow px-2.5 py-1 rounded-lg border-2 border-black">1:4 砌磚砂漿</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-black mb-1.5">施工位置 / 空間備註</label>
+              <input type="text" id="brick-note" placeholder="例如：主人房細沙磚側砌間牆"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-black font-bold text-sm focus:outline-none focus:bg-yellow-50" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-black mb-1.5">間牆長度 (<span class="unit-len-label">呎 ft</span>)</label>
+                <input type="number" id="brick-length" min="0" step="any" placeholder="牆長度" oninput="calcBrick()"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-black mb-1.5">間牆高度 (<span class="unit-len-label">呎 ft</span>)</label>
+                <input type="number" id="brick-height" min="0" step="any" placeholder="牆高度" oninput="calcBrick()"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-black mb-1.5">扣減門洞 (<span class="unit-area-label">平方呎</span>)</label>
+                <input type="number" id="brick-deduct" min="0" step="any" value="0" placeholder="0" oninput="calcBrick()"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base focus:outline-none focus:bg-yellow-50" />
+              </div>
+            </div>
+
+            <!-- 磚種與砌法選擇 -->
+            <div>
+              <label class="block text-xs font-black mb-2">選擇磚種及砌法（已含 10mm 灰縫及約 6% 損耗）</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" id="brick-type-sand_side" onclick="setBrickType('sand_side')"
+                  class="brick-type-btn text-left p-3 rounded-xl border-2 border-black bg-brand-yellow shadow-brutal-sm transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black bg-black text-brand-yellow px-1.5 py-0.5 rounded">慳位首選</span>
+                    <span class="text-xs font-black">牆淨厚 50mm (2吋)</span>
+                  </div>
+                  <div class="font-black text-sm mt-1">細沙磚 210×95×50mm — 側砌/企砌</div>
+                  <div class="text-[11px] font-bold text-neutral-700 mt-0.5">迎面 210×95mm｜約 46 塊/m² (4.3 塊/呎)</div>
+                </button>
+
+                <button type="button" id="brick-type-sand_flat" onclick="setBrickType('sand_flat')"
+                  class="brick-type-btn text-left p-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black bg-neutral-200 text-black px-1.5 py-0.5 rounded">標準單皮</span>
+                    <span class="text-xs font-black">牆淨厚 95mm (4吋)</span>
+                  </div>
+                  <div class="font-black text-sm mt-1">細沙磚 210×95×50mm — 平砌</div>
+                  <div class="text-[11px] font-bold text-neutral-700 mt-0.5">迎面 210×50mm｜約 81 塊/m² (7.5 塊/呎)</div>
+                </button>
+
+                <button type="button" id="brick-type-red" onclick="setBrickType('red')"
+                  class="brick-type-btn text-left p-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black bg-neutral-200 text-black px-1.5 py-0.5 rounded">傳統紅磚</span>
+                    <span class="text-xs font-black">牆淨厚 102.5mm</span>
+                  </div>
+                  <div class="font-black text-sm mt-1">標準紅磚 215×102.5×65mm — 平砌</div>
+                  <div class="text-[11px] font-bold text-neutral-700 mt-0.5">連損耗約 64 塊/m² (5.95 塊/呎)</div>
+                </button>
+
+                <button type="button" id="brick-type-aac" onclick="setBrickType('aac')"
+                  class="brick-type-btn text-left p-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black bg-neutral-200 text-black px-1.5 py-0.5 rounded">輕身隔音</span>
+                    <span class="text-xs font-black">牆淨厚 100mm</span>
+                  </div>
+                  <div class="font-black text-sm mt-1">輕質磚 / 氣泡磚 600×200×100mm</div>
+                  <div class="text-[11px] font-bold text-neutral-700 mt-0.5">連損耗約 9 塊/m² (0.84 塊/呎)</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 輕質磚專用黏結劑切換（僅選中輕質磚時顯示） -->
+            <div id="brick-aac-mortar-box" class="hidden p-3.5 rounded-xl border-2 border-black bg-neutral-50 space-y-2">
+              <label class="block text-xs font-black">輕質磚砌築黏結材料</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="aac-mortar-glue" onclick="setAacMortar('glue')" class="py-2 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs shadow-brutal-sm">
+                  專用薄層黏結劑 (20kg/包，約 4.5kg/m²)
+                </button>
+                <button type="button" id="aac-mortar-sand" onclick="setAacMortar('sand')" class="py-2 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs">
+                  傳統 1:4 英泥沙漿 (約 0.012m³/m²)
+                </button>
+              </div>
+            </div>
+
+            <!-- 連動功能：順便計算兩面牆身批盪（1:4 灰水） -->
+            <div class="p-4 rounded-xl border-2 border-black bg-yellow-50/60 space-y-3">
+              <label class="flex items-center justify-between cursor-pointer select-none">
+                <div class="flex items-center gap-2.5">
+                  <input type="checkbox" id="brick-include-plaster" checked onchange="toggleBrickPlaster()"
+                    class="w-5 h-5 accent-black rounded border-2 border-black cursor-pointer" />
+                  <div>
+                    <span class="font-black text-sm">連計兩面牆身批盪（1:4 灰水）</span>
+                    <span class="ml-1.5 text-[11px] font-black bg-black text-brand-yellow px-1.5 py-0.5 rounded">連動計算</span>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-neutral-600 hidden sm:inline">一併計出雙面批盪英泥沙</span>
+              </label>
+
+              <!-- 兩面批盪厚度輸入區 -->
+              <div id="brick-plaster-fields" class="pt-2.5 border-t border-black/20 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-black text-neutral-700">批盪厚度設定（無預設值）：</span>
+                  <div class="inline-flex rounded-lg border-2 border-black bg-white p-0.5">
+                    <button type="button" id="brick-plaster-mode-same" onclick="setBrickPlasterMode('same')"
+                      class="px-2.5 py-1 text-[11px] font-black rounded bg-brand-yellow">
+                      兩面相同厚度
+                    </button>
+                    <button type="button" id="brick-plaster-mode-split" onclick="setBrickPlasterMode('split')"
+                      class="px-2.5 py-1 text-[11px] font-black rounded hover:bg-neutral-100">
+                      分別輸入 A / B 面
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 兩面相同厚度輸入 -->
+                <div id="brick-plaster-same-box">
+                  <label class="block text-xs font-black mb-1">
+                    單面批盪厚度 (mm) <span class="text-neutral-600 font-bold">（預設 20mm，系統會自動 × 2 面計算）</span>
+                  </label>
+                  <input type="number" id="brick-plaster-thick-same" min="0" step="any" value="20"
+                    placeholder="請輸入單面批盪厚度 mm (預設 20mm)" oninput="calcBrick()"
+                    class="w-full px-3.5 py-2.5 rounded-xl border-2 border-black font-black text-base bg-white focus:outline-none focus:bg-yellow-50" />
+                </div>
+
+                <!-- 分別輸入 A 面及 B 面厚度 -->
+                <div id="brick-plaster-split-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-black mb-1">A 面批盪厚度 (mm) <span class="text-neutral-500 font-bold">(預設20)</span></label>
+                    <input type="number" id="brick-plaster-thick-a" min="0" step="any" value="20"
+                      placeholder="請輸入 A 面厚度 mm (預設 20)" oninput="calcBrick()"
+                      class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base bg-white focus:outline-none focus:bg-yellow-50" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-black mb-1">B 面批盪厚度 (mm) <span class="text-neutral-500 font-bold">(預設20)</span></label>
+                    <input type="number" id="brick-plaster-thick-b" min="0" step="any" value="20"
+                      placeholder="請輸入 B 面厚度 mm (預設 20)" oninput="calcBrick()"
+                      class="w-full px-3 py-2.5 rounded-xl border-2 border-black font-black text-base bg-white focus:outline-none focus:bg-yellow-50" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="brick-result" class="mt-6 p-4 rounded-xl border-2 border-black bg-neutral-100">
+              <div class="text-center py-4 text-sm font-bold text-neutral-500">
+                請輸入「間牆長度」及「間牆高度」以即時計算磚塊及砌磚英泥沙用量
+              </div>
+            </div>
+
+            <button type="button" id="brick-add-btn" disabled onclick="addToCart('brick')"
+              class="brutal-btn w-full py-3.5 px-4 rounded-xl border-2 border-black bg-brand-yellow disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:cursor-not-allowed font-black text-base shadow-brutal flex items-center justify-center gap-2">
+              <span>＋ 加入工地叫料清單</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 右側：工地叫料單彙總 (5欄) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-20">
+        <div class="bg-white rounded-2xl border-2 border-black shadow-brutal overflow-hidden">
+          <div class="bg-black text-white px-5 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-brand-yellow inline-block"></span>
+              <h2 class="text-lg font-black tracking-wide">工地叫料單彙總</h2>
+            </div>
+            <span id="cartCountBadge" class="bg-brand-yellow text-black text-xs font-black px-2.5 py-1 rounded-full">
+              0 項空間
+            </span>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- 總材料加總區 -->
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-black uppercase tracking-wider text-neutral-500">■ 總材料合併數量（已進位取整）</h3>
+                <button id="clearCartBtn" onclick="clearCart()" class="hidden text-xs font-black text-red-600 hover:underline">
+                  清空全部
+                </button>
+              </div>
+              
+              <div id="aggregatedMaterials" class="p-4 rounded-xl border-2 border-black bg-yellow-50/60 min-h-[100px] flex flex-col justify-center">
+                <p class="text-center text-xs font-bold text-neutral-500">
+                  暫未加入任何計算項目<br>請在左側計算後按「＋ 加入工地叫料清單」
+                </p>
+              </div>
+            </div>
+
+            <!-- 空間分項明細 -->
+            <div>
+              <h3 class="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2.5">■ 已加入施工項目明細</h3>
+              <div id="cartItemsList" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+                <div class="text-center py-4 text-xs font-bold text-neutral-400 border-2 border-dashed border-neutral-300 rounded-xl">
+                  暫無施工項目明細
+                </div>
+              </div>
+            </div>
+
+            <!-- 匯出按鈕 -->
+            <div class="pt-2 border-t-2 border-black space-y-2.5">
+              <button type="button" id="copyWhatsappBtn" disabled onclick="copyWhatsAppText()"
+                class="brutal-btn w-full py-3.5 px-4 rounded-xl border-2 border-black bg-brand-teal text-black disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:cursor-not-allowed font-black text-base shadow-brutal flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>一鍵複製 WhatsApp 叫料文字</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="bg-black text-brand-yellow border-2 border-brand-yellow px-5 py-3 rounded-xl shadow-brutal font-black text-sm flex items-center gap-2">
+      <span id="toastIcon">✓</span>
+      <span id="toastMsg">已複製 WhatsApp 叫料單！</span>
+    </div>
+  </div>
+
+  <!-- 隱藏 textarea 供剪貼簿兼容複製 -->
+  <textarea id="clipboardHelper" class="fixed -left-[9999px] top-0" readonly></textarea>
+
+  <script>
+    // ================= 1. 全域狀態與常數 =================
+    const SQFT_PER_SQM = 10.76391; // 1 m² = 10.764 sq.ft
+    const FT_PER_M = 3.28084;      // 1 m = 3.28084 ft
+    const SAND_M3_PER_KG = 0.00068; // 乾河沙/幼沙約 1,470 kg/m³ => 約 0.00068 m³/kg (15kg ≈ 0.0102 m³)
+
+    const state = {
+      unit: 'imperial',     // 'imperial' (呎/平方呎) | 'metric' (米/平方米)
+      activeTab: 'floor',   // 'floor' | 'wall' | 'tile' | 'brick'
+      cementKg: 50,         // 50 (0.035 m³) | 40 (0.028 m³)
+      floorRatio: 3,        // 1:3 | 1:4
+      wallSides: 1,         // 1 | 2
+      wallRatio: 4,         // 1:4 | 1:3
+      tileMethod: 'wet',    // 'wet' | 'thin'
+      trowelSize: null,     // null (不設預設) | 6 | 10
+      brickType: 'sand_side', // 'sand_side' | 'sand_flat' | 'red' | 'aac'
+      aacMortar: 'glue',      // 'glue' (專用黏結劑) | 'sand' (1:4 英泥沙)
+      brickIncludePlaster: true, // 是否連計兩面批盪
+      brickPlasterMode: 'same',  // 'same' | 'split'
+      latestCalc: {
+        floor: null,
+        wall: null,
+        tile: null,
+        brick: null
+      },
+      cart: []
+    };
+
+    const BRICK_SPECS = {
+      sand_side: {
+        name: '細沙磚 210×95×50mm 側砌(50mm)',
+        shortName: '細沙磚 210×95mm (側砌)',
+        bricksPerSqm: 46,
+        mortarM3PerSqm: 0.017
+      },
+      sand_flat: {
+        name: '細沙磚 210×95×50mm 平砌(95mm)',
+        shortName: '細沙磚 210×95mm (平砌)',
+        bricksPerSqm: 81,
+        mortarM3PerSqm: 0.032
+      },
+      red: {
+        name: '標準紅磚 215×102.5×65mm 平砌',
+        shortName: '標準紅磚 215×102.5mm',
+        bricksPerSqm: 64,
+        mortarM3PerSqm: 0.028
+      },
+      aac: {
+        name: '輕質磚 600×200×100mm',
+        shortName: '輕質磚 600×200×100mm',
+        bricksPerSqm: 9,
+        mortarM3PerSqm: 0.012
+      }
+    };
+
+    // ================= 2. 單位換算與參數輔助 =================
+    function toSqm(val) {
+      return state.unit === 'imperial' ? val / SQFT_PER_SQM : val;
+    }
+
+    function toMeters(val) {
+      return state.unit === 'imperial' ? val / FT_PER_M : val;
+    }
+
+    function formatAreaDisplay(sqm) {
+      if (state.unit === 'imperial') {
+        return `${(sqm * SQFT_PER_SQM).toFixed(1)} 呎 (${sqm.toFixed(2)} m²)`;
+      }
+      return `${sqm.toFixed(2)} m² (${(sqm * SQFT_PER_SQM).toFixed(1)} 呎)`;
+    }
+
+    function getParams() {
+      const sandBagKgRaw = parseFloat(document.getElementById('sandBagKg')?.value);
+      const sandBagKg = (!isNaN(sandBagKgRaw) && sandBagKgRaw > 0) ? sandBagKgRaw : 15;
+      const sandBagVolRaw = parseFloat(document.getElementById('sandBagVol')?.value);
+      const sandBagVol = (!isNaN(sandBagVolRaw) && sandBagVolRaw > 0) ? sandBagVolRaw : +(sandBagKg * SAND_M3_PER_KG).toFixed(4);
+      const bulkingFactorRaw = parseFloat(document.getElementById('bulkingFactor')?.value);
+      const bulkingFactor = (!isNaN(bulkingFactorRaw) && bulkingFactorRaw > 0) ? bulkingFactorRaw : 1.28;
+      const cementKg = state.cementKg === 40 ? 40 : 50;
+      const cementBagVol = cementKg === 40 ? 0.028 : 0.035;
+
+      return { cementKg, cementBagVol, sandBagKg, sandBagVol, bulkingFactor };
+    }
+
+    function syncSandVolFromKg() {
+      const kgInput = document.getElementById('sandBagKg');
+      const volInput = document.getElementById('sandBagVol');
+      const kgVal = parseFloat(kgInput?.value);
+      if (!isNaN(kgVal) && kgVal > 0 && volInput) {
+        volInput.value = (kgVal * SAND_M3_PER_KG).toFixed(4);
+      }
+      updateAllCalculations();
+    }
+
+    // 根據濕漿體積 (m³) 與配比 (1:ratio) 計算乾料縮水損耗後所需英泥及河沙包數
+    function calcMortarMaterials(wetVolumeM3, ratio) {
+      const { cementBagVol, sandBagVol, bulkingFactor } = getParams();
+      const totalDryVol = Math.max(0, wetVolumeM3) * bulkingFactor;
+      const partsSum = 1 + ratio;
+      const cementDryVol = totalDryVol * (1 / partsSum);
+      const sandDryVol = totalDryVol * (ratio / partsSum);
+
+      const exactCementBags = cementDryVol / cementBagVol;
+      const exactSandBags = sandDryVol / sandBagVol;
+
+      return {
+        wetVolumeM3,
+        totalDryVol,
+        exactCementBags,
+        ceilCementBags: Math.ceil(exactCementBags),
+        exactSandBags,
+        ceilSandBags: Math.ceil(exactSandBags),
+        equivalentSandM3: sandDryVol
+      };
+    }
+
+    // ================= 3. 全域設定、分頁與單位切換 =================
+    function updateSettingsSummary() {
+      const { cementKg, sandBagKg, bulkingFactor } = getParams();
+      const factorValEl = document.getElementById('bulkingFactorVal');
+      const summaryEl = document.getElementById('settingsSummaryText');
+      if (factorValEl) factorValEl.textContent = `${bulkingFactor.toFixed(2)}x`;
+      if (summaryEl) {
+        summaryEl.textContent = `英泥：${cementKg}kg 裝 ｜ 沙：袋裝 (${sandBagKg}kg/包) ｜ 壓實損耗係數：${bulkingFactor.toFixed(2)}x`;
+      }
+    }
+
+    function toggleSettings() {
+      const panel = document.getElementById('settingsPanel');
+      const label = document.getElementById('settingsToggleLabel');
+      const chevron = document.getElementById('settingsChevron');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isHidden);
+      if (label) label.textContent = isHidden ? '收起設定' : '展開微調';
+      if (chevron) chevron.classList.toggle('rotate-180', isHidden);
+    }
+
+    function setCementSpec(kg) {
+      state.cementKg = kg;
+      const btn50 = document.getElementById('cement50Btn');
+      const btn40 = document.getElementById('cement40Btn');
+      if (btn50) {
+        btn50.className = kg === 50
+          ? 'py-2 px-3 text-xs font-black rounded-lg border-2 border-black bg-brand-yellow shadow-brutal-sm'
+          : 'py-2 px-3 text-xs font-black rounded-lg border-2 border-black bg-white hover:bg-neutral-100';
+      }
+      if (btn40) {
+        btn40.className = kg === 40
+          ? 'py-2 px-3 text-xs font-black rounded-lg border-2 border-black bg-brand-yellow shadow-brutal-sm'
+          : 'py-2 px-3 text-xs font-black rounded-lg border-2 border-black bg-white hover:bg-neutral-100';
+      }
+      updateAllCalculations();
+    }
+
+    function setGlobalUnit(unit) {
+      state.unit = unit;
+      const impBtn = document.getElementById('unitImperialBtn');
+      const metBtn = document.getElementById('unitMetricBtn');
+
+      if (impBtn) {
+        impBtn.className = unit === 'imperial'
+          ? 'px-2.5 py-1 text-xs font-black rounded border-2 border-black bg-brand-yellow transition'
+          : 'px-2.5 py-1 text-xs font-black rounded border-2 border-transparent hover:border-black transition';
+      }
+      if (metBtn) {
+        metBtn.className = unit === 'metric'
+          ? 'px-2.5 py-1 text-xs font-black rounded border-2 border-black bg-brand-yellow transition'
+          : 'px-2.5 py-1 text-xs font-black rounded border-2 border-transparent hover:border-black transition';
+      }
+
+      document.querySelectorAll('.unit-area-label').forEach(el => {
+        el.textContent = unit === 'imperial' ? '平方呎 sq.ft' : '平方米 m²';
+      });
+      document.querySelectorAll('.unit-len-label').forEach(el => {
+        el.textContent = unit === 'imperial' ? '呎 ft' : '米 m';
+      });
+
+      updateAllCalculations();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const tabs = ['floor', 'wall', 'tile', 'brick'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (btn) {
+          const badge = btn.querySelector('span:first-child');
+          if (t === tab) {
+            btn.className = 'tab-btn brutal-btn py-3 px-2 rounded-xl border-2 border-black bg-brand-yellow shadow-brutal font-black text-sm flex flex-col items-center justify-center gap-1';
+            if (badge) badge.className = 'text-xs px-1.5 py-0.2 bg-black text-brand-yellow rounded';
+          } else {
+            btn.className = 'tab-btn brutal-btn py-3 px-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-sm flex flex-col items-center justify-center gap-1';
+            if (badge) badge.className = 'text-xs px-1.5 py-0.2 bg-neutral-200 text-black rounded';
+          }
+        }
+        if (panel) {
+          panel.classList.toggle('hidden', t !== tab);
+        }
+      });
+    }
+
+    function updateAllCalculations() {
+      updateSettingsSummary();
+      calcFloor();
+      calcWall();
+      calcTile();
+      calcBrick();
+    }
+
+    // ================= 4. 模組 A：地台找平計算 =================
+    function setFloorRatio(ratio) {
+      state.floorRatio = ratio;
+      const b3 = document.getElementById('floor-ratio-3');
+      const b4 = document.getElementById('floor-ratio-4');
+      if (b3) {
+        b3.className = ratio === 3
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      if (b4) {
+        b4.className = ratio === 4
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      calcFloor();
+    }
+
+    function calcFloor() {
+      const areaRaw = parseFloat(document.getElementById('floor-area')?.value);
+      const thickRaw = parseFloat(document.getElementById('floor-thickness')?.value);
+      const resBox = document.getElementById('floor-result');
+      const addBtn = document.getElementById('floor-add-btn');
+
+      if (isNaN(areaRaw) || areaRaw <= 0 || isNaN(thickRaw) || thickRaw <= 0) {
+        state.latestCalc.floor = null;
+        if (addBtn) addBtn.disabled = true;
+        if (resBox) {
+          resBox.innerHTML = `<div class="text-center py-4 text-sm font-bold text-neutral-500">請輸入「地台面積」及「批盪厚度 (mm)」以即時計算材料用量</div>`;
+        }
+        return;
+      }
+
+      const sqm = toSqm(areaRaw);
+      const wetM3 = sqm * (thickRaw / 1000);
+      const mortar = calcMortarMaterials(wetM3, state.floorRatio);
+      const { cementKg, sandBagKg } = getParams();
+
+      const items = [
+        { key: `cement_${cementKg}`, name: `${cementKg}kg 英泥`, unit: '包', qty: mortar.ceilCementBags, exact: mortar.exactCementBags },
+        { key: 'sand_bag', name: `袋裝河沙 (${sandBagKg}kg/包)`, unit: '包', qty: mortar.ceilSandBags, exact: mortar.exactSandBags }
+      ];
+
+      state.latestCalc.floor = {
+        module: '地台找平',
+        defaultNote: '地台找平',
+        summaryMeta: `${formatAreaDisplay(sqm)} / 厚${thickRaw}mm / 1:${state.floorRatio}`,
+        items
+      };
+      if (addBtn) addBtn.disabled = false;
+
+      if (resBox) {
+        resBox.innerHTML = `
+          <div class="text-xs font-black text-neutral-600 mb-2">面積：${formatAreaDisplay(sqm)} ｜ 1:${state.floorRatio} 比例（等效散裝沙約 ${mortar.equivalentSandM3.toFixed(3)} m³）</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white p-3 rounded-xl border-2 border-black">
+              <div class="text-xs font-black text-neutral-600">${cementKg}kg 英泥</div>
+              <div class="text-2xl font-black mt-0.5">${mortar.ceilCementBags} <span class="text-xs">包</span></div>
+              <div class="text-[11px] font-bold text-neutral-500">精確：${mortar.exactCementBags.toFixed(2)} 包</div>
+            </div>
+            <div class="bg-white p-3 rounded-xl border-2 border-black">
+              <div class="text-xs font-black text-neutral-600">袋裝河沙 (${sandBagKg}kg/包)</div>
+              <div class="text-2xl font-black mt-0.5">${mortar.ceilSandBags} <span class="text-xs">包</span></div>
+              <div class="text-[11px] font-bold text-neutral-500">精確：${mortar.exactSandBags.toFixed(2)} 包</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ================= 5. 模組 B：牆身批盪計算 =================
+    function setWallSides(sides) {
+      state.wallSides = sides;
+      const b1 = document.getElementById('wall-side-1');
+      const b2 = document.getElementById('wall-side-2');
+      if (b1) {
+        b1.className = sides === 1
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      if (b2) {
+        b2.className = sides === 2
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      calcWall();
+    }
+
+    function setWallRatio(ratio) {
+      state.wallRatio = ratio;
+      const b4 = document.getElementById('wall-ratio-4');
+      const b3 = document.getElementById('wall-ratio-3');
+      if (b4) {
+        b4.className = ratio === 4
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      if (b3) {
+        b3.className = ratio === 3
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      calcWall();
+    }
+
+    function calcWall() {
+      const lenRaw = parseFloat(document.getElementById('wall-length')?.value);
+      const heightRaw = parseFloat(document.getElementById('wall-height')?.value);
+      const deductRaw = parseFloat(document.getElementById('wall-deduct')?.value) || 0;
+      const thickRaw = parseFloat(document.getElementById('wall-thickness')?.value);
+      const resBox = document.getElementById('wall-result');
+      const addBtn = document.getElementById('wall-add-btn');
+
+      if (isNaN(lenRaw) || lenRaw <= 0 || isNaN(heightRaw) || heightRaw <= 0 || isNaN(thickRaw) || thickRaw <= 0) {
+        state.latestCalc.wall = null;
+        if (addBtn) addBtn.disabled = true;
+        if (resBox) {
+          resBox.innerHTML = `<div class="text-center py-4 text-sm font-bold text-neutral-500">請輸入「牆身尺寸」及「批盪厚度 (mm)」以即時計算材料用量</div>`;
+        }
+        return;
+      }
+
+      const netSingleSqm = Math.max(0, (toMeters(lenRaw) * toMeters(heightRaw)) - toSqm(deductRaw));
+      const totalPlasterSqm = netSingleSqm * state.wallSides;
+      if (totalPlasterSqm <= 0) {
+        state.latestCalc.wall = null;
+        if (addBtn) addBtn.disabled = true;
+        if (resBox) {
+          resBox.innerHTML = `<div class="text-center py-4 text-sm font-bold text-red-600">扣減門窗後淨面積為 0，請檢查輸入數值</div>`;
+        }
+        return;
+      }
+
+      const wetM3 = totalPlasterSqm * (thickRaw / 1000);
+      const mortar = calcMortarMaterials(wetM3, state.wallRatio);
+      const { cementKg, sandBagKg } = getParams();
+
+      const items = [
+        { key: `cement_${cementKg}`, name: `${cementKg}kg 英泥`, unit: '包', qty: mortar.ceilCementBags, exact: mortar.exactCementBags },
+        { key: 'sand_bag', name: `袋裝河沙 (${sandBagKg}kg/包)`, unit: '包', qty: mortar.ceilSandBags, exact: mortar.exactSandBags }
+      ];
+
+      const sideText = state.wallSides === 2 ? '雙面' : '單面';
+      state.latestCalc.wall = {
+        module: '牆身批盪',
+        defaultNote: '牆身批盪',
+        summaryMeta: `${formatAreaDisplay(totalPlasterSqm)} (${sideText} / 厚${thickRaw}mm / 1:${state.wallRatio})`,
+        items
+      };
+      if (addBtn) addBtn.disabled = false;
+
+      if (resBox) {
+        resBox.innerHTML = `
+          <div class="text-xs font-black text-neutral-600 mb-2">批盪總面積：${formatAreaDisplay(totalPlasterSqm)}（${sideText} / 1:${state.wallRatio}）</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white p-3 rounded-xl border-2 border-black">
+              <div class="text-xs font-black text-neutral-600">${cementKg}kg 英泥</div>
+              <div class="text-2xl font-black mt-0.5">${mortar.ceilCementBags} <span class="text-xs">包</span></div>
+              <div class="text-[11px] font-bold text-neutral-500">精確：${mortar.exactCementBags.toFixed(2)} 包</div>
+            </div>
+            <div class="bg-white p-3 rounded-xl border-2 border-black">
+              <div class="text-xs font-black text-neutral-600">袋裝河沙 (${sandBagKg}kg/包)</div>
+              <div class="text-2xl font-black mt-0.5">${mortar.ceilSandBags} <span class="text-xs">包</span></div>
+              <div class="text-[11px] font-bold text-neutral-500">精確：${mortar.exactSandBags.toFixed(2)} 包</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ================= 6. 模組 C：鋪磚底料計算 =================
+    function setTileMethod(method) {
+      state.tileMethod = method;
+      const wetBtn = document.getElementById('tile-method-wet');
+      const thinBtn = document.getElementById('tile-method-thin');
+      const wetBox = document.getElementById('tile-wet-fields');
+      const thinBox = document.getElementById('tile-thin-fields');
+
+      if (wetBtn) {
+        wetBtn.className = method === 'wet'
+          ? 'py-3 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-3 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      if (thinBtn) {
+        thinBtn.className = method === 'thin'
+          ? 'py-3 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-3 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 font-black text-xs sm:text-sm';
+      }
+      if (wetBox) wetBox.classList.toggle('hidden', method !== 'wet');
+      if (thinBox) thinBox.classList.toggle('hidden', method !== 'thin');
+      calcTile();
+    }
+
+    function setTrowelSize(size) {
+      state.trowelSize = size;
+      const b6 = document.getElementById('trowel-6');
+      const b10 = document.getElementById('trowel-10');
+      if (b6) {
+        b6.className = size === 6
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs sm:text-sm';
+      }
+      if (b10) {
+        b10.className = size === 10
+          ? 'py-2.5 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs sm:text-sm shadow-brutal-sm'
+          : 'py-2.5 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs sm:text-sm';
+      }
+      calcTile();
+    }
+
+    function calcTile() {
+      const areaRaw = parseFloat(document.getElementById('tile-area')?.value);
+      const resBox = document.getElementById('tile-result');
+      const addBtn = document.getElementById('tile-add-btn');
+
+      if (isNaN(areaRaw) || areaRaw <= 0) {
+        state.latestCalc.tile = null;
+        if (addBtn) addBtn.disabled = true;
+        if (resBox) {
+          resBox.innerHTML = `<div class="text-center py-4 text-sm font-bold text-neutral-500">請輸入「鋪磚面積」並輸入/選擇「厚度」以即時計算材料用量</div>`;
+        }
+        return;
+      }
+
+      const sqm = toSqm(areaRaw);
+      const sqft = sqm * SQFT_PER_SQM;
+      const { cementKg, sandBagKg } = getParams();
+      const exactGroutBags = sqft / 40;
+      const ceilGroutBags = Math.ceil(exactGroutBags);
+
+      if (state.tileMethod === 'wet') {
+        const thickRaw = parseFloat(document.getElementById('tile-wet-thickness')?.value);
+        if (isNaN(thickRaw) || thickRaw <= 0) {
+          state.latestCalc.tile = null;
+          if (addBtn) addBtn.disabled = true;
+          if (resBox) {
+            resBox.innerHTML = `<div class="text-center py-4 text-sm font-bold text-neutral-500">請輸入「英泥沙底層厚度 (mm)」以即時計算濕鋪用料</div>`;
+          }
+          return;
+        }
+
+        const wetM3 = sqm * (thickRaw / 1000);
+        const mortar = calcMortarMaterials(wetM3, 3);
+        const exactSlurryCement = (sqft / 100) * 0.8;
+        const totalExactCement = mortar.exactCementBags + exactSlurryCement;
+        const totalCeilCement = Math.ceil(totalExactCement);
+
+        const items = [
+          { key: `cement_${cementKg}`, name: `${cementKg}kg 英泥 (含油灰水)`, unit: '包', qty: totalCeilCement, exact: totalExactCement },
+          { key: 'sand_bag', name: `袋裝河沙 (${sandBagKg}kg/包)`, unit: '包', qty: mortar.ceilSandBags, exact: mortar.exactSandBags },
+          { key: 'grout_2kg', name: '2kg 掃口粉', unit: '包', qty: ceilGroutBags, exact: exactGroutBags }
+        ];
+
+        state.latestCalc.tile = {
+          module: '鋪磚底料',
+          defaultNote: '鋪磚濕鋪',
+          summaryMeta: `${formatAreaDisplay(sqm)} / 濕鋪厚${thickRaw}mm`,
+          items
+        };
+        if (addBtn) addBtn.disabled = false;
+
+        if (resBox) {
+          resBox.innerHTML = `
+            <div class="text-xs font-black text-neutral-600 mb-2">面積：${formatAreaDisplay(sqm)} ｜ 濕鋪底層 ${thickRaw}mm (1:3 + 油灰水 + 掃口粉)</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-white p-2.5 rounded-xl border-2 border-black">
+                <div class="text-[11px] font-black text-neutral-600">袋裝河沙 (${sandBagKg}kg)</div>
+                <div class="text-xl font-black mt-0.5">${mortar.ceilSandBags} <span class="text-xs">包</span></div>
+                <div class="text-[10px] font-bold text-neutral-500">精確：${mortar.exactSandBags.toFixed(2)}</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border-2 border-black">
+                <div class="text-[11px] font-black text-neutral-600">2kg 掃口粉</div>
+                <div class="text-xl font-black mt-0.5">${ceilGroutBags} <span class="text-xs">包</span></div>
+                <div class="text-[10px] font-bold text-neutral-500">精確：${exactGroutBags.toFixed(2)}</div>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        if (!state.trowelSize) {
+          state.latestCalc.tile = null;
+          if (addBtn) addBtn.disabled = true;
+          if (resBox) {
+            resBox.innerHTML = `<div class="text-center py-4 text-sm font-bold text-neutral-500">請點選上方「6mm 齒刮」或「10mm 齒刮」以計算瓷磚膠用量</div>`;
+          }
+          return;
+        }
+
+        const covSqftPerBag = state.trowelSize === 10 ? 30 : 45;
+        const exactAdhesiveBags = sqft / covSqftPerBag;
+        const ceilAdhesiveBags = Math.ceil(exactAdhesiveBags);
+
+        const items = [
+          { key: 'tile_adhesive_20kg', name: '20kg 瓷磚膠', unit: '包', qty: ceilAdhesiveBags, exact: exactAdhesiveBags },
+          { key: 'grout_2kg', name: '2kg 掃口粉', unit: '包', qty: ceilGroutBags, exact: exactGroutBags }
+        ];
+
+        state.latestCalc.tile = {
+          module: '鋪磚底料',
+          defaultNote: '鋪磚薄貼',
+          summaryMeta: `${formatAreaDisplay(sqm)} / 薄貼 ${state.trowelSize}mm 齒刮`,
+          items
+        };
+        if (addBtn) addBtn.disabled = false;
+
+        if (resBox) {
+          resBox.innerHTML = `
+            <div class="text-xs font-black text-neutral-600 mb-2">面積：${formatAreaDisplay(sqm)} ｜ 薄貼法 ${state.trowelSize}mm 齒刮</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-white p-3 rounded-xl border-2 border-black">
+                <div class="text-xs font-black text-neutral-600">20kg 瓷磚膠</div>
+                <div class="text-2xl font-black mt-0.5">${ceilAdhesiveBags} <span class="text-xs">包</span></div>
+                <div class="text-[11px] font-bold text-neutral-500">精確：${exactAdhesiveBags.toFixed(2)} 包（約 ${covSqftPerBag} 呎/包）</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border-2 border-black">
+                <div class="text-xs font-black text-neutral-600">2kg 掃口粉</div>
+                <div class="text-2xl font-black mt-0.5">${ceilGroutBags} <span class="text-xs">包</span></div>
+                <div class="text-[11px] font-bold text-neutral-500">精確：${exactGroutBags.toFixed(2)} 包</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // ================= 7. 模組 D：磚牆砌磚 + 兩面批盪連動計算 =================
+    function setBrickType(type) {
+      state.brickType = type;
+      document.querySelectorAll('.brick-type-btn').forEach(btn => {
+        const badge = btn.querySelector('span:first-child');
+        if (btn.id === `brick-type-${type}`) {
+          btn.className = 'brick-type-btn text-left p-3 rounded-xl border-2 border-black bg-brand-yellow shadow-brutal-sm transition';
+          badge.className = 'text-xs font-black bg-black text-brand-yellow px-1.5 py-0.5 rounded';
+        } else {
+          btn.className = 'brick-type-btn text-left p-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-50 transition';
+          badge.className = 'text-xs font-black bg-neutral-200 text-black px-1.5 py-0.5 rounded';
+        }
+      });
+
+      const aacBox = document.getElementById('brick-aac-mortar-box');
+      if (type === 'aac') {
+        aacBox.classList.remove('hidden');
+      } else {
+        aacBox.classList.add('hidden');
+      }
+      calcBrick();
+    }
+
+    function setAacMortar(mode) {
+      state.aacMortar = mode;
+      document.getElementById('aac-mortar-glue').className = mode === 'glue'
+        ? 'py-2 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs shadow-brutal-sm'
+        : 'py-2 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs';
+      document.getElementById('aac-mortar-sand').className = mode === 'sand'
+        ? 'py-2 px-3 rounded-xl border-2 border-black bg-brand-yellow font-black text-xs shadow-brutal-sm'
+        : 'py-2 px-3 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs';
+      calcBrick();
+    }
+
+    function toggleBrickPlaster() {
+      const checked = document.getElementById('brick-include-plaster').checked;
+      state.brickIncludePlaster = checked;
+      const fields = document.getElementById('brick-plaster-fields');
+      if (checked) {
+        fields.classList.remove('hidden');
+      } else {
+        fields.classList.add('hidden');
+      }
+      calcBrick();
+    }
+
+    function setBrickPlasterMode(mode) {
+      state.brickPlasterMode = mode;
+      const sameBtn = document.getElementById('brick-plaster-mode-same');
+      const splitBtn = document.getElementById('brick-plaster-mode-split');
+      const sameBox = document.getElementById('brick-plaster-same-box');
+      const splitBox = document.getElementById('brick-plaster-split-box');
+
+      if (mode === 'same') {
+        sameBtn.className = 'px-2.5 py-1 text-[11px] font-black rounded bg-brand-yellow';
+        splitBtn.className = 'px-2.5 py-1 text-[11px] font-black rounded hover:bg-neutral-100';
+        sameBox.classList.remove('hidden');
+        splitBox.classList.add('hidden');
+      } else {
+        splitBtn.className = 'px-2.5 py-1 text-[11px] font-black rounded bg-brand-yellow';
+        sameBtn.className = 'px-2.5 py-1 text-[11px] font-black rounded hover:bg-neutral-100';
+        splitBox.classList.remove('hidden');
+        sameBox.classList.add('hidden');
+      }
+      calcBrick();
+    }
+
+    function calcBrick() {
+      const lenRaw = parseFloat(document.getElementById('brick-length').value);
+      const heightRaw = parseFloat(document.getElementById('brick-height').value);
+      const deductRaw = parseFloat(document.getElementById('brick-deduct').value) || 0;
+
+      const resBox = document.getElementById('brick-result');
+      const addBtn = document.getElementById('brick-add-btn');
+
+      if (isNaN(lenRaw) || lenRaw <= 0 || isNaN(heightRaw) || heightRaw <= 0) {
+        state.latestCalc.brick = null;
+        addBtn.disabled = true;
+        resBox.innerHTML = `
+          <div class="text-center py-4 text-sm font-bold text-neutral-500">
+            請輸入「間牆長度」及「間牆高度」以即時計算磚塊及砌磚英泥沙用量
+          </div>`;
+        return;
+      }
+
+      const netSqm = Math.max(0, (toMeters(lenRaw) * toMeters(heightRaw)) - toSqm(deductRaw));
+      if (netSqm <= 0) {
+        state.latestCalc.brick = null;
+        addBtn.disabled = true;
+        resBox.innerHTML = `<div class="text-center py-4 text-sm font-bold text-red-600">扣減門洞後淨面積為 0，請檢查輸入數值</div>`;
+        return;
+      }
+
+      const spec = BRICK_SPECS[state.brickType];
+      const exactBricks = netSqm * spec.bricksPerSqm;
+      const ceilBricks = Math.ceil(exactBricks);
+      const { cementKg, sandBagKg } = getParams();
+
+      // 1. 計算【砌磚用料】
+      const useAacGlue = (state.brickType === 'aac' && state.aacMortar === 'glue');
+      let brickMortar = null;
+      let exactGlueBags = 0;
+      let ceilGlueBags = 0;
+
+      if (useAacGlue) {
+        // 輕質磚專用黏結劑：每 m² 約 4.5kg，20kg/包
+        exactGlueBags = (netSqm * 4.5) / 20;
+        ceilGlueBags = Math.ceil(exactGlueBags);
+      } else {
+        const wetMortarM3 = netSqm * spec.mortarM3PerSqm;
+        brickMortar = calcMortarMaterials(wetMortarM3, 4); // 砌磚 1:4 砂漿
+      }
+
+      // 2. 計算【兩面批盪用料】(如已勾選)
+      let plasterState = 'disabled'; // 'disabled' | 'missing_thickness' | 'ready'
+      let plasterMortar = null;
+      let plasterMetaText = '';
+      let thickA = 0;
+      let thickB = 0;
+
+      if (state.brickIncludePlaster) {
+        if (state.brickPlasterMode === 'same') {
+          const tSame = parseFloat(document.getElementById('brick-plaster-thick-same').value);
+          if (!isNaN(tSame) && tSame > 0) {
+            thickA = tSame;
+            thickB = tSame;
+            plasterState = 'ready';
+            plasterMetaText = `連雙面批盪${tSame}mm`;
+          } else {
+            plasterState = 'missing_thickness';
+          }
+        } else {
+          const tA = parseFloat(document.getElementById('brick-plaster-thick-a').value);
+          const tB = parseFloat(document.getElementById('brick-plaster-thick-b').value);
+          const validA = (!isNaN(tA) && tA > 0);
+          const validB = (!isNaN(tB) && tB > 0);
+          if (validA || validB) {
+            thickA = validA ? tA : 0;
+            thickB = validB ? tB : 0;
+            plasterState = 'ready';
+            plasterMetaText = `連批盪A:${thickA}mm/B:${thickB}mm`;
+          } else {
+            plasterState = 'missing_thickness';
+          }
+        }
+
+        if (plasterState === 'ready') {
+          // 兩面批盪濕體積 = 淨牆面積 × (A面厚度 + B面厚度) / 1000
+          const plasterWetM3 = netSqm * ((thickA + thickB) / 1000);
+          plasterMortar = calcMortarMaterials(plasterWetM3, 4); // 牆身批盪 1:4
+        }
+      }
+
+      // 3. 組合【本幅磚牆總計】及叫料單項目
+      const items = [
+        { key: `brick_${state.brickType}`, name: spec.shortName, unit: '塊', qty: ceilBricks, exact: exactBricks }
+      ];
+
+      let totalExactCement = brickMortar ? brickMortar.exactCementBags : 0;
+      let totalExactSand = brickMortar ? brickMortar.exactSandBags : 0;
+
+      if (plasterState === 'ready' && plasterMortar) {
+        totalExactCement += plasterMortar.exactCementBags;
+        totalExactSand += plasterMortar.exactSandBags;
+      }
+
+      const totalCeilCement = Math.ceil(totalExactCement);
+      const totalCeilSand = Math.ceil(totalExactSand);
+
+      if (useAacGlue) {
+        items.push({ key: 'aac_glue_20kg', name: '20kg 輕質磚黏結劑', unit: '包', qty: ceilGlueBags, exact: exactGlueBags });
+      }
+      if (totalCeilCement > 0) {
+        items.push({ key: `cement_${cementKg}`, name: `${cementKg}kg 英泥`, unit: '包', qty: totalCeilCement, exact: totalExactCement });
+      }
+      if (totalCeilSand > 0) {
+        items.push({ key: 'sand_bag', name: `袋裝河沙 (${sandBagKg}kg/包)`, unit: '包', qty: totalCeilSand, exact: totalExactSand });
+      }
+
+      const metaParts = [formatAreaDisplay(netSqm), spec.name];
+      if (plasterState === 'ready') metaParts.push(plasterMetaText);
+
+      state.latestCalc.brick = {
+        module: '磚牆砌磚',
+        defaultNote: plasterState === 'ready' ? '磚牆間牆(連批盪)' : '磚牆間牆',
+        summaryMeta: metaParts.join(' / '),
+        items
+      };
+      addBtn.disabled = false;
+
+      // 4. 渲染分層結果 UI
+      let html = `
+        <div class="flex flex-wrap items-center justify-between text-xs font-black text-neutral-600 pb-2 mb-3 border-b border-neutral-300 gap-1">
+          <span>間牆淨面積：${formatAreaDisplay(netSqm)}</span>
+          <span>兩面批盪總面積：${formatAreaDisplay(netSqm * 2)}</span>
+        </div>
+
+        <!-- 分區 1：砌磚用料 -->
+        <div class="mb-3">
+          <div class="text-xs font-black text-black mb-1.5 flex items-center gap-1.5">
+            <span class="bg-black text-white px-1.5 py-0.5 rounded text-[10px]">1</span>
+            <span>砌磚本體用料（1:4 砌磚砂漿）</span>
+          </div>
+          ${useAacGlue ? `
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white p-3 rounded-xl border-2 border-black">
+                <div class="text-xs font-black text-neutral-600">所需磚塊 (連損耗)</div>
+                <div class="text-xl font-black mt-0.5">${ceilBricks} <span class="text-xs">塊</span></div>
+                <div class="text-[10px] font-bold text-neutral-500">精確：${exactBricks.toFixed(1)} 塊</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border-2 border-black">
+                <div class="text-xs font-black text-neutral-600">20kg 輕質磚黏結劑</div>
+                <div class="text-xl font-black mt-0.5">${ceilGlueBags} <span class="text-xs">包</span></div>
+                <div class="text-[10px] font-bold text-neutral-500">精確：${exactGlueBags.toFixed(2)} 包</div>
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-white p-2.5 rounded-xl border-2 border-black">
+                <div class="text-[11px] font-black text-neutral-600">所需磚塊</div>
+                <div class="text-lg sm:text-xl font-black mt-0.5">${ceilBricks} <span class="text-xs">塊</span></div>
+                <div class="text-[10px] font-bold text-neutral-500">精確：${exactBricks.toFixed(1)}</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border-2 border-black">
+                <div class="text-[11px] font-black text-neutral-600">砌磚 ${cementKg}kg英泥</div>
+                <div class="text-lg sm:text-xl font-black mt-0.5">${brickMortar.ceilCementBags} <span class="text-xs">包</span></div>
+                <div class="text-[10px] font-bold text-neutral-500">精確：${brickMortar.exactCementBags.toFixed(2)}</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border-2 border-black">
+                <div class="text-[11px] font-black text-neutral-600">砌磚沙 (${sandBagKg}kg/包)</div>
+                <div class="text-lg sm:text-xl font-black mt-0.5">${brickMortar.ceilSandBags} <span class="text-xs">包</span></div>
+                <div class="text-[10px] font-bold text-neutral-500">精確：${brickMortar.exactSandBags.toFixed(2)}</div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      // 分區 2 & 3：兩面批盪用料 + 總計
+      if (state.brickIncludePlaster) {
+        if (plasterState === 'missing_thickness') {
+          html += `
+            <div class="p-3 rounded-xl border-2 border-dashed border-amber-500 bg-amber-50 text-xs font-black text-amber-900">
+              ⚠️ 已勾選「連計兩面牆身批盪」，請在上方輸入批盪厚度 (mm) 以一併計出灰水英泥沙用料（上方砌磚數量已可先行參考）。
+            </div>
+          `;
+        } else if (plasterState === 'ready' && plasterMortar) {
+          html += `
+            <!-- 分區 2：兩面批盪用料 -->
+            <div class="mb-3 pt-2.5 border-t border-neutral-300">
+              <div class="text-xs font-black text-black mb-1.5 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="bg-black text-white px-1.5 py-0.5 rounded text-[10px]">2</span>
+                  <span>兩面批盪灰水用料（A面 ${thickA}mm ＋ B面 ${thickB}mm，1:4 比例）</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-white p-2.5 rounded-xl border-2 border-black">
+                  <div class="text-[11px] font-black text-neutral-600">批盪 ${cementKg}kg 英泥</div>
+                  <div class="text-lg sm:text-xl font-black mt-0.5">${plasterMortar.ceilCementBags} <span class="text-xs">包</span></div>
+                  <div class="text-[10px] font-bold text-neutral-500">精確：${plasterMortar.exactCementBags.toFixed(2)} 包</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border-2 border-black">
+                  <div class="text-[11px] font-black text-neutral-600">批盪沙 (${sandBagKg}kg/包)</div>
+                  <div class="text-lg sm:text-xl font-black mt-0.5">${plasterMortar.ceilSandBags} <span class="text-xs">包</span></div>
+                  <div class="text-[10px] font-bold text-neutral-500">精確：${plasterMortar.exactSandBags.toFixed(2)}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 分區 3：本幅磚牆總計 -->
+            <div class="p-3 rounded-xl border-2 border-black bg-brand-yellow/40">
+              <div class="text-xs font-black text-black mb-2 flex items-center justify-between">
+                <span>★ 本幅磚牆總計（砌磚 ＋ 兩面批盪合併進位）</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white p-2.5 rounded-lg border-2 border-black">
+                  <div class="text-[11px] font-black text-neutral-600">磚塊總數</div>
+                  <div class="text-lg sm:text-xl font-black">${ceilBricks} <span class="text-xs">塊</span></div>
+                </div>
+                ${useAacGlue ? `
+                  <div class="bg-white p-2.5 rounded-lg border-2 border-black">
+                    <div class="text-[11px] font-black text-neutral-600">黏結劑 / 英泥</div>
+                    <div class="text-sm sm:text-base font-black leading-tight mt-0.5">${ceilGlueBags}包膠<br>+${totalCeilCement}包泥</div>
+                  </div>
+                ` : `
+                  <div class="bg-white p-2.5 rounded-lg border-2 border-black">
+                    <div class="text-[11px] font-black text-neutral-600">${cementKg}kg 英泥總計</div>
+                    <div class="text-lg sm:text-xl font-black">${totalCeilCement} <span class="text-xs">包</span></div>
+                    <div class="text-[10px] font-bold text-neutral-500">合併精確：${totalExactCement.toFixed(2)}</div>
+                  </div>
+                `}
+                <div class="bg-white p-2.5 rounded-lg border-2 border-black">
+                  <div class="text-[11px] font-black text-neutral-600">袋裝河沙 (${sandBagKg}kg)</div>
+                  <div class="text-lg sm:text-xl font-black">${totalCeilSand} <span class="text-xs">包</span></div>
+                  <div class="text-[10px] font-bold text-neutral-500">合併精確：${totalExactSand.toFixed(2)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        html += `
+          <div class="mt-2.5 text-[11px] font-bold text-neutral-600 bg-white px-2.5 py-1.5 rounded-lg border border-neutral-300">
+            ℹ️ 目前僅計算砌磚本身用料（未勾選兩面批盪）。
+          </div>
+        `;
+      }
+
+      resBox.innerHTML = html;
+    }
+
+    // ================= 8. 叫料清單 (購物車) 與 WhatsApp 匯出 =================
+    function addToCart(moduleKey) {
+      const calcData = state.latestCalc[moduleKey];
+      if (!calcData) return;
+
+      const noteInput = document.getElementById(`${moduleKey}-note`);
+      const customNote = noteInput ? noteInput.value.trim() : '';
+      const title = customNote || `${calcData.defaultNote} #${state.cart.length + 1}`;
+
+      state.cart.push({
+        id: Date.now() + Math.random(),
+        title,
+        module: calcData.module,
+        summaryMeta: calcData.summaryMeta,
+        items: JSON.parse(JSON.stringify(calcData.items))
+      });
+
+      renderCart();
+      showToast(`已加入「${title}」到叫料單！`);
+    }
+
+    function removeCartItem(id) {
+      state.cart = state.cart.filter(item => item.id !== id);
+      renderCart();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      renderCart();
+      showToast('已清空叫料清單');
+    }
+
+    function getAggregatedMaterials() {
+      const map = new Map();
+      state.cart.forEach(entry => {
+        entry.items.forEach(mat => {
+          // 合併相同名稱與單位的材料
+          const mapKey = `${mat.name}__${mat.unit}`;
+          if (!map.has(mapKey)) {
+            map.set(mapKey, { name: mat.name, unit: mat.unit, totalQty: 0 });
+          }
+          map.get(mapKey).totalQty += mat.qty;
+        });
+      });
+      return Array.from(map.values());
+    }
+
+    function renderCart() {
+      const countBadge = document.getElementById('cartCountBadge');
+      const aggBox = document.getElementById('aggregatedMaterials');
+      const listBox = document.getElementById('cartItemsList');
+      const clearBtn = document.getElementById('clearCartBtn');
+      const copyBtn = document.getElementById('copyWhatsappBtn');
+
+      countBadge.textContent = `${state.cart.length} 項空間`;
+
+      if (state.cart.length === 0) {
+        clearBtn.classList.add('hidden');
+        copyBtn.disabled = true;
+        aggBox.innerHTML = `
+          <p class="text-center text-xs font-bold text-neutral-500">
+            暫未加入任何計算項目<br>請在左側計算後按「＋ 加入工地叫料清單」
+          </p>`;
+        listBox.innerHTML = `
+          <div class="text-center py-4 text-xs font-bold text-neutral-400 border-2 border-dashed border-neutral-300 rounded-xl">
+            暫無施工項目明細
+          </div>`;
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      copyBtn.disabled = false;
+
+      // 渲染合併總表
+      const aggregated = getAggregatedMaterials();
+      aggBox.innerHTML = `
+        <div class="space-y-2">
+          ${aggregated.map(m => `
+            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border-2 border-black shadow-brutal-sm">
+              <span class="font-black text-sm">${m.name}</span>
+              <span class="font-black text-base bg-brand-yellow px-2.5 py-0.5 rounded border border-black">
+                ${m.totalQty} ${m.unit}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // 渲染空間分項明細
+      listBox.innerHTML = state.cart.map((entry, idx) => {
+        const matStr = entry.items.map(i => `${i.name} ${i.qty}${i.unit}`).join(' ＋ ');
+        return `
+          <div class="p-3 rounded-xl border-2 border-black bg-neutral-50 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-black bg-black text-white px-1.5 py-0.5 rounded">${idx + 1}</span>
+                <span class="font-black text-sm truncate">${escapeHtml(entry.title)}</span>
+              </div>
+              <div class="text-[11px] font-bold text-neutral-500 mt-0.5">${entry.summaryMeta}</div>
+              <div class="text-xs font-black text-neutral-800 mt-1">${matStr}</div>
+            </div>
+            <button type="button" onclick="removeCartItem(${entry.id})" title="刪除此項"
+              class="shrink-0 p-1.5 text-neutral-500 hover:text-red-600 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-300 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyWhatsAppText() {
+      if (state.cart.length === 0) return;
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+
+      const aggregated = getAggregatedMaterials();
+
+      let lines = [
+        `【裝修泥水叫料單】`,
+        `日期：${yyyy}-${mm}-${dd}`,
+        `-------------------`,
+        `■ 總材料彙總：`
+      ];
+
+      aggregated.forEach(m => {
+        lines.push(`• ${m.name}：${m.totalQty} ${m.unit}`);
+      });
+
+      lines.push(`-------------------`);
+      lines.push(`■ 施工空間明細：`);
+
+      state.cart.forEach((entry, index) => {
+        const matStr = entry.items.map(i => `${i.name} ${i.qty}${i.unit}`).join(' + ');
+        lines.push(`${index + 1}. ${entry.title} (${entry.summaryMeta})：${matStr}`);
+      });
+
+      const finalText = lines.join('\n');
+
+      // 使用 document.execCommand('copy') 確保在 iFrame 環境下穩定複製
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = finalText;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('已複製 WhatsApp 叫料文字！可直接貼上發送');
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製', '!');
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✓') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    // 初始化
+    window.onload = function () {
+      const plasterSameInput = document.getElementById('brick-plaster-thick-same');
+      if (plasterSameInput && plasterSameInput.value === '') {
+        plasterSameInput.value = '20';
+      }
+      updateSettingsSummary();
+      renderCart();
+      calcBrick();
+    };
+  </script>
+</body>
+</html>
